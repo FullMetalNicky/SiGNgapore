@@ -134,6 +134,44 @@ be = BenchmarkEngine(rootFolder, algorithm, outputFolder)
 be.RunAll()
 ```
 
+## Venue Maps and SceneGraphs
+Venue maps are provided for environments 1, 2, 3, 4 and 7. The SceneGraphs are generated based on the procedure described in ["SignLoc: Robust Localization using Navigation Signs and Public Maps"](https://arxiv.org/pdf/2508.18606).
+The provided SceneGraphs include geometric, semantic and hierarchical information. 
+Location nodes describing spaces, such as rooms, floors and building include their polygons and names.
+Transitional nodes for vertical connectors such as stairs, elevators and lifts include their poses and connvectivity.
+The scenario nodes include their poses and the IDs of the associated scenarios.
+Hierarchical edges describe the containment relationship between different locations, or locations and other node types.
+Action edges indicate traversability along the navigational graph.
+
+```python
+import pickle 
+from NavGraphUtils import getCorridorRooms
+
+G = pickle.load(open(navGraphPath, 'r+b'))
+buildingNodes = [n for n, d in G.nodes(data=True) if d["type"] == "building"]
+buildingNames = [G.nodes[bn]["name"] for bn in buildingNodes]
+
+floorNodes = [n for n, d in G.nodes(data=True) if d["type"] == "floor"]
+
+corridorRooms = {}
+for bn in buildingNames:
+    nodes = [n for n, d in G.nodes(data=True) if "building" in d and d["building"] == bn]
+    H = G.subgraph(nodes)
+    crs = getCorridorRooms(H)
+    corridorRooms[bn] = crs
+
+roomNodes = [n for n, d in G.nodes(data=True) if d["type"] == "room"]
+for rn in roomNodes:
+    currPos = G.nodes[rn]["pos"]
+    poly = G.nodes[rn]["polygon"]
+    fn = G.nodes[rn]["floor"]
+    name = G.nodes[rn]["name"]
+
+transitionNodes = [n for n, d in self.G.nodes(data=True) if d["type"] in ["stairs", "escalator", "lift", "travelator"]]
+scenarioNodes = [n for n, d in self.G.nodes(data=True) if d["type"] == "scenario"]
+
+```
+
 ## Cite us!
 ```
 @article{zimmerman2026arxiv,
